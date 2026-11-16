@@ -1,0 +1,51 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator erd {
+  provider = "prisma-erd-generator"
+  output   = "./ERD.svg" // Ścieżka do pliku wyjściowego
+}
+
+model Category {
+  id      String   @id @default(cuid())
+  name    String   @unique
+  slug    String   @unique
+  prompts Prompt[]
+}
+
+model Tag {
+  id      String   @id @default(cuid())
+  name    String   @unique
+  slug    String   @unique
+  prompts PromptTag[]
+}
+
+model Prompt {
+  id           String   @id @default(cuid())
+  title        String  
+  description  String   @db.Text
+  systemPrompt String?  @db.Text
+  userPrompt   String   @db.Text
+  targetModel  String   // np. "GPT-4", "Claude 3.5", "Gemini"
+  createdAt    DateTime @default(now())
+
+  // Relacja 1:N z Category
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id])
+
+  // Relacja N:M z Tag
+  tags         PromptTag[]
+}
+
+model PromptTag {
+  promptId String
+  tagId String
+  prompt Prompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  tag Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([promptId, tagId])
+}
