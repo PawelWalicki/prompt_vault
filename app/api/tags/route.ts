@@ -7,7 +7,7 @@ export async function GET() {
         })
         return NextResponse.json({success: true, data:tags}, {status:200})
     }
-    catch (error) {
+    catch {
         return NextResponse.json({ success: false }, { status: 500 })
     }
 

@@ -1,13 +1,17 @@
+import { createSessionToken } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { NextResponse } from "next/server"
 
 
 export async function GET() {
+    console.log(createSessionToken())
     try {
         const prompts = await prisma.prompt.findMany({
             include: {
                 category: true,
-                tags: true
+                tags: {
+                    include: { tag: true }
+                }
             },
             orderBy: {
                 createdAt: "desc"
@@ -15,7 +19,7 @@ export async function GET() {
         })
         return NextResponse.json({ success: true, data: prompts }, { status: 200 })
     }
-    catch (error) {
+    catch {
         return NextResponse.json({ success: false }, { status: 400 })
     }
 }
